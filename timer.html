@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>00:30:00 — DarsBox</title>
+  <style>
+    :root {
+      --bg-deep: #050b12;
+      --bg-glow: #0b222b;
+      --card: rgba(9, 20, 30, 0.9);
+      --panel: rgba(12, 26, 38, 0.92);
+      --border: rgba(45, 212, 191, 0.14);
+      --border-strong: rgba(20, 241, 217, 0.55);
+      --cyan: #14f1d9;
+      --cyan-2: #0ea5e9;
+      --text: #f3f9ff;
+      --muted: #9eb3c4;
+      --pause-glow: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(20, 241, 217, 0.13), transparent 45%),
+        radial-gradient(circle at 80% 35%, rgba(14, 165, 233, 0.11), transparent 50%),
+        linear-gradient(180deg, #07131d 0%, var(--bg-deep) 100%);
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #38bdf8, #2563eb 65%, #14f1d9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.9rem;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .back-btn {
+      background: rgba(16, 33, 47, 0.95);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .back-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Card */
+    .card {
+      background: linear-gradient(180deg, rgba(12, 27, 39, 0.94), rgba(6, 14, 22, 0.97));
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 24px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Ring */
+    .ring-wrap {
+      position: relative;
+      width: 266px;
+      height: 266px;
+      display: grid;
+      place-items: center;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(20, 241, 217, 0.13);
+      stroke-width: 13;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 13;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.2s linear;
+      filter: drop-shadow(0 0 14px rgba(20, 241, 217, 0.55));
+    }
+
+    .ring-dot {
+      fill: #8efcf0;
+      filter: drop-shadow(0 0 10px #14f1d9);
+      transition: opacity 0.2s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .time-display {
+      font-size: 2.55rem;
+      font-weight: 850;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 18px rgba(20, 241, 217, 0.15);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Inputs */
+    .inputs-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .input-box {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 12px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s ease;
+    }
+
+    .input-box.active-field {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 18px rgba(20, 241, 217, 0.18);
+    }
+
+    .input-box label {
+      color: var(--cyan);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .input-box input {
+      width: 92%;
+      background: rgba(5, 13, 21, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 1.45rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 4px;
+      outline: none;
+      transition: 0.18s ease;
+    }
+
+    .input-box.active-field input {
+      border-color: rgba(20, 241, 217, 0.65);
+      box-shadow: inset 0 0 12px rgba(20, 241, 217, 0.16);
+    }
+
+    /* Presets */
+    .presets {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .preset-btn {
+      background: rgba(14, 29, 42, 0.92);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .preset-btn.active {
+      background: rgba(10, 48, 52, 0.95);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 16px rgba(20, 241, 217, 0.25);
+    }
+
+    /* Action Buttons */
+    .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.25fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-reset {
+      background: rgba(16, 33, 47, 0.95);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-pause {
+      background: rgba(34, 20, 29, 0.95);
+      color: #ffd6de;
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      box-shadow: 0 0 18px rgba(255, 77, 109, 0.16);
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #22f5df, #0fd4be);
+      color: #041518;
+      box-shadow: 0 0 24px rgba(20, 241, 217, 0.38);
+    }
+
+    .btn-stop-alarm {
+      width: 100%;
+      background: linear-gradient(135deg, #ff4d6d, #d90429);
+      color: #fff;
+      display: none;
+      box-shadow: 0 0 24px rgba(255, 77, 109, 0.45);
+      animation: alarmPulse 0.65s infinite alternate;
+    }
+
+    .alarm-active .ring-progress {
+      stroke: #ff4d6d;
+      filter: drop-shadow(0 0 18px rgba(255, 77, 109, 0.85));
+    }
+
+    .alarm-active .status-dot {
+      background: #ff4d6d;
+      box-shadow: 0 0 12px #ff4d6d;
+    }
+
+    @keyframes alarmPulse {
+      from { opacity: 1; }
+      to { opacity: 0.72; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-icon">D</span>
+        <span>DarsBox</span>
+      </div>
+      <button class="back-btn" id="backBtn">← زڤرین</button>
+    </div>
+
+    <div class="card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 260 260">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38f8e4" />
+              <stop offset="60%" stop-color="#14d8c4" />
+              <stop offset="100%" stop-color="#0ea5e9" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="130" cy="130" r="110" />
+          <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="110" />
+          <circle class="ring-dot" id="ringDot" cx="240" cy="130" r="6.5" />
+        </svg>
+        <div class="ring-center">
+          <div class="time-display" id="timeDisplay">00:30:00</div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span id="statusText">ئامادە بۆ دەستپێکرن</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inputs-grid">
+        <div class="input-box" id="boxHours">
+          <label for="hoursInput">دەمژمێر</label>
+          <input type="number" id="hoursInput" min="0" max="99" value="0" />
+        </div>
+        <div class="input-box active-field" id="boxMinutes">
+          <label for="minutesInput">خولەک</label>
+          <input type="number" id="minutesInput" min="0" max="59" value="30" />
+        </div>
+        <div class="input-box" id="boxSeconds">
+          <label for="secondsInput">چرکان</label>
+          <input type="number" id="secondsInput" min="0" max="59" value="0" />
+        </div>
+      </div>
+
+      <div class="presets">
+        <div class="presets-row">
+          <button class="preset-btn" data-sec="30">30 چرکه</button>
+          <button class="preset-btn" data-sec="300">5 خولەک</button>
+          <button class="preset-btn active" data-sec="1800">30 خولەک</button>
+        </div>
+        <div class="presets-row">
+          <button class="preset-btn" data-sec="3600">1 دەمژمێر</button>
+          <button class="preset-btn" data-sec="7200">2 دەمژمێر</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-reset" id="resetBtn">دووباره</button>
+        <button class="btn btn-pause" id="pauseBtn">راوەستینه</button>
+        <button class="btn btn-start" id="startBtn">دەستپێبکه</button>
+      </div>
+
+      <button class="btn btn-stop-alarm" id="stopAlarmBtn">
+        راوەستاندنا دەنگی (10 چرکە)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const CX = 130;
+    const CY = 130;
+    const R = 110;
+    const CIRC = 2 * Math.PI * R;
+
+    const appEl = document.getElementById("app");
+    const ringEl = document.getElementById("ringProgress");
+    const dotEl = document.getElementById("ringDot");
+    const timeEl = document.getElementById("timeDisplay");
+    const statusEl = document.getElementById("statusText");
+
+    const hoursInput = document.getElementById("hoursInput");
+    const minutesInput = document.getElementById("minutesInput");
+    const secondsInput = document.getElementById("secondsInput");
+
+    const boxes = {
+      h: document.getElementById("boxHours"),
+      m: document.getElementById("boxMinutes"),
+      s: document.getElementById("boxSeconds"),
+    };
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const stopAlarmBtn = document.getElementById("stopAlarmBtn");
+    const backBtn = document.getElementById("backBtn");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    ringEl.style.strokeDasharray = CIRC;
+    ringEl.style.strokeDashoffset = 0;
+
+    let totalSec = 1800;
+    let remSec = 1800;
+    let timerId = null;
+    let running = false;
+
+    // 10-second Siren Audio state
+    let audioCtx = null;
+    let alarmTimeout = null;
+    let alarmInterval = null;
+    let oscNode = null;
+    let gainNode = null;
+
+    function fmt(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+
+    function setActiveBox(key) {
+      Object.values(boxes).forEach((b) => b.classList.remove("active-field"));
+      if (boxes[key]) boxes[key].classList.add("active-field");
+    }
+
+    function updateUI() {
+      const str = fmt(remSec);
+      timeEl.textContent = str;
+      document.title = `${str} — DarsBox`;
+
+      const ratio = totalSec > 0 ? remSec / totalSec : 0;
+      ringEl.style.strokeDashoffset = CIRC * (1 - ratio);
+
+      const angle = ratio * 2 * Math.PI;
+      const x = CX + R * Math.cos(angle);
+      const y = CY + R * Math.sin(angle);
+      dotEl.setAttribute("cx", x.toFixed(2));
+      dotEl.setAttribute("cy", y.toFixed(2));
+      dotEl.style.opacity = ratio > 0.01 ? "1" : "0";
+    }
+
+    function readInputs() {
+      const h = Math.max(0, Math.min(99, parseInt(hoursInput.value || "0", 10)));
+      const m = Math.max(0, Math.min(59, parseInt(minutesInput.value || "0", 10)));
+      const s = Math.max(0, Math.min(59, parseInt(secondsInput.value || "0", 10)));
+      hoursInput.value = h;
+      minutesInput.value = m;
+      secondsInput.value = s;
+      return h * 3600 + m * 60 + s;
+    }
+
+    function writeInputs(sec) {
+      hoursInput.value = Math.floor(sec / 3600);
+      minutesInput.value = Math.floor((sec % 3600) / 60);
+      secondsInput.value = sec % 60;
+    }
+
+    function stopAlarm() {
+      clearTimeout(alarmTimeout);
+      clearInterval(alarmInterval);
+      alarmTimeout = null;
+      alarmInterval = null;
+
+      if (oscNode) {
+        try { oscNode.stop(); oscNode.disconnect(); } catch (_) {}
+        oscNode = null;
+      }
+      if (gainNode) {
+        try { gainNode.disconnect(); } catch (_) {}
+        gainNode = null;
+      }
+      if (navigator.vibrate) navigator.vibrate(0);
+
+      appEl.classList.remove("alarm-active");
+      stopAlarmBtn.style.display = "none";
+    }
+
+    function triggerStrong10sAlarm() {
+      stopAlarm();
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        gain.gain.value = 0.85;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+
+        oscNode = osc;
+        gainNode = gain;
+
+        let high = true;
+        osc.frequency.setValueAtTime(1220, audioCtx.currentTime);
+
+        alarmInterval = setInterval(() => {
+          if (!audioCtx || !oscNode) return;
+          oscNode.frequency.setTargetAtTime(high ? 760 : 1320, audioCtx.currentTime, 0.03);
+          high = !high;
+        }, 260);
+      }
+
+      if (navigator.vibrate) {
+        navigator.vibrate([700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700]);
+      }
+
+      appEl.classList.add("alarm-active");
+      stopAlarmBtn.style.display = "block";
+      statusEl.textContent = "دەم خلاس بوو! (10 چرکە)";
+
+      alarmTimeout = setTimeout(() => {
+        stopAlarm();
+        statusEl.textContent = "تەمام بوو";
+      }, 10000);
+    }
+
+    function startTimer() {
+      stopAlarm();
+      if (running) return;
+
+      if (remSec <= 0) {
+        totalSec = readInputs();
+        remSec = totalSec;
+      }
+      if (remSec <= 0) return;
+
+      running = true;
+      statusEl.textContent = "کار دکەت...";
+
+      timerId = setInterval(() => {
+        remSec -= 1;
+        updateUI();
+
+        if (remSec <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          running = false;
+          remSec = 0;
+          updateUI();
+          triggerStrong10sAlarm();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      running = false;
+      statusEl.textContent = "راوەستیا";
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      stopAlarm();
+      remSec = totalSec;
+      writeInputs(totalSec);
+      statusEl.textContent = "ئامادە بۆ دەستپێکرن";
+      updateUI();
+    }
+
+    function onInputChange(key) {
+      setActiveBox(key);
+      pauseTimer();
+      stopAlarm();
+      totalSec = readInputs();
+      remSec = totalSec;
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      statusEl.textContent = "ئامادە بۆ دەستپێکرن";
+      updateUI();
+    }
+
+    hoursInput.addEventListener("focus", () => setActiveBox("h"));
+    minutesInput.addEventListener("focus", () => setActiveBox("m"));
+    secondsInput.addEventListener("focus", () => setActiveBox("s"));
+
+    hoursInput.addEventListener("change", () => onInputChange("h"));
+    minutesInput.addEventListener("change", () => onInputChange("m"));
+    secondsInput.addEventListener("change", () => onInputChange("s"));
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pauseTimer();
+        stopAlarm();
+        presetBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        totalSec = Number(btn.dataset.sec);
+        remSec = totalSec;
+        writeInputs(totalSec);
+
+        if (totalSec >= 3600) setActiveBox("h");
+        else if (totalSec >= 60) setActiveBox("m");
+        else setActiveBox("s");
+
+        statusEl.textContent = "ئامادە بۆ دەستپێکرن";
+        updateUI();
+      });
+    });
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+    resetBtn.addEventListener("click", resetTimer);
+    stopAlarmBtn.addEventListener("click", () => {
+      stopAlarm();
+      statusEl.textContent = "دەنگ هاتە راوەستاند";
+    });
+
+    backBtn.addEventListener("click", () => {
+      stopAlarm();
+      if (history.length > 1) history.back();
+      else window.location.href = "./screen2.html";
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
